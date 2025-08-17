@@ -1,24 +1,55 @@
 {
-  "name": "real_time_collaborative_workspace_platform",
-  "version": "1.0.0",
-  "description": "",
-  "main": "main.js",
-  "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "build": "tsc",
-    "start": "node dist/main.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "express": "^5.1.0"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.3",
-    "@types/node": "^24.3.0",
-    "nodemon": "^3.1.10",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^5.9.2"
-  }
+    "name": "real_time_collaborative_workspace_platform",
+    "version": "1.0.0",
+    "description": "",
+    "main": "main.js",
+    "scripts": {
+        "dev": "tsx watch src/main.ts",
+        "build": "tsc",
+        "start": "node dist/main.js",
+        "lint": "eslint",
+        "lint:fix": "eslint --fix",
+        "format:check": "prettier . --check",
+        "format:fix": "prettier . --fix",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "*.ts": [
+            "npm run lint:fix",
+            "npm run format:fix"
+        ]
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "colorette": "^2.0.20",
+        "cors": "^2.8.5",
+        "dotenv": "^17.2.1",
+        "express": "^5.1.0",
+        "helmet": "^8.1.0",
+        "winston": "^3.17.0"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^19.8.1",
+        "@commitlint/config-conventional": "^19.8.1",
+        "@eslint/js": "^9.33.0",
+        "@types/cors": "^2.8.19",
+        "@types/eslint__js": "^9.14.0",
+        "@types/express": "^5.0.3",
+        "@types/helmet": "^4.0.0",
+        "@types/node": "^24.3.0",
+        "@types/winston": "^2.4.4",
+        "eslint": "^9.33.0",
+        "eslint-config-prettier": "^10.1.8",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.1.5",
+        "nodemon": "^3.1.10",
+        "prettier": "^3.6.2",
+        "ts-node-dev": "^2.0.0",
+        "tsx": "^4.20.4",
+        "typescript": "^5.9.2",
+        "typescript-eslint": "^8.39.1"
+    }
 }
+

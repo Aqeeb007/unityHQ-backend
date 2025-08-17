@@ -1,21 +1,26 @@
-import express from "express";
+import express from 'express'
+import config from './config/config'
+import logger from './logger/logger'
 
 // Bootstrap application
-async function bootstrap() {
-  const app = express();
+function bootstrap() {
+    const app = express()
 
-  // Middleware
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+    // Middleware
+    app.use(express.json())
+    app.use(express.urlencoded({ extended: true }))
 
-  // Start server
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-  });
+    // Start server
+    const PORT = config.PORT
+    app.listen(PORT, () => {
+        // use logger send relative path
+        logger.info(`🚀 Server running on port ${PORT}`, { filename: __filename })
+    })
 }
 
-bootstrap().catch((error) => {
-  console.error("Error bootstrapping application:", error);
-  process.exit(1);
-});
+try {
+    bootstrap()
+} catch (error) {
+    logger.error(`Error bootstrapping application: ${JSON.stringify(error)}`, { filename: __filename })
+    process.exit(1)
+}
