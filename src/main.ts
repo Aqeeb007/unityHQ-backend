@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import path from 'path';
+import cookieParser from 'cookie-parser';
 
 import config from './config/config';
 import logger from './logger/logger';
@@ -31,6 +32,7 @@ function bootstrap() {
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
     app.use(express.static(path.join(__dirname, '../', 'public')));
+    app.use(cookieParser());
 
     // import routes
     app.use('/api/v1/auth', authRoute);

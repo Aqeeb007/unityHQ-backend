@@ -6,6 +6,8 @@ import { LoginRequestSchema, RegisterRequestSchema } from '../validators/auth.va
 import OrganizationService from '../services/organization.service';
 import MembershipService from '../services/membership.service';
 import { OrgRole } from '@prisma/client';
+import { generateToken } from '../utils/jwt.util';
+import config from '../config/config';
 
 class AuthController {
     constructor(
@@ -77,7 +79,7 @@ class AuthController {
             AsyncWrapper.throwError(400, `Validation failed: ${errorMessages}`);
         }
 
-        const { email } = validationResult.data;
+        const { email, password } = validationResult.data;
 
         // Find user by email
         const user = await this.userService.findUserByEmail(email);
@@ -85,16 +87,30 @@ class AuthController {
             AsyncWrapper.throwError(401, 'Invalid email or password');
         }
 
-        // TODO: Implement password verification
-        // const isValidPassword = await this.userService.verifyPassword(password, user.password);
-        // if (!isValidPassword) {
-        //     AsyncWrapper.throwError(401, 'Invalid email or password');
-        // }
+        // Password verification
+        const isValidPassword = this.userService.verifyPassword(password, user.password);
+        if (!isValidPassword) {
+            AsyncWrapper.throwError(401, 'Invalid email or password');
+        }
 
-        // TODO: Generate JWT token
-        // const token = await this.userService.generateToken(user);
+        // Generate JWT token
+        const accessToken = generateToken(
+            { userId: user.id, email: user.email },
+            Number(config.JWT_SECRET_ACCESS_TOKEN_EXPIRES_IN),
+            config.JWT_SECRET_ACCESS_TOKEN
+        );
 
-        AsyncWrapper.sendSuccess(res, 200, { user: { id: user.id, email: user.email } }, 'Login successful');
+        const refreshToken = generateToken(
+            { userId: user.id, email: user.email },
+            Number(config.JWT_SECRET_REFRESH_TOKEN_EXPIRES_IN),
+            config.JWT_SECRET_REFRESH_TOKEN
+        );
+
+        // set this in secure cookies
+        res.cookie('accessToken', accessToken, { httpOnly: true, secure: true });
+        res.cookie('refreshToken', refreshToken, { httpOnly: true, secure: true });
+
+        AsyncWrapper.sendSuccess(res, 200, { user: { id: user.id, email: user.email }, accessToken, refreshToken }, 'Login successful');
     });
 }
 

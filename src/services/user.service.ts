@@ -34,7 +34,7 @@ class UserService {
         return bcrypt.hashSync(password, salt);
     }
 
-    public isPasswordCorrect(password: string, hashedPassword: string): boolean {
+    public verifyPassword(password: string, hashedPassword: string): boolean {
         return bcrypt.compareSync(password, hashedPassword);
     }
 }
