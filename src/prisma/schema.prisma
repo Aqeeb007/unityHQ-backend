@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// User of the platform
+model User {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  email    String   @unique
+  password String
+  username String   @unique
+  role     UserRole @default(MEMBER)
+
+  // Relations
+
+  // Audit Info
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Organization model
+model Organization {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+
+  // Owner
+  ownerId String @db.ObjectId
+
+  // Audit Info
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Membership ties User ↔ Organization
+model Membership {
+  id     String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId String  @db.ObjectId
+  orgId  String  @db.ObjectId
+  role   OrgRole @default(MEMBER)
+}
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
