@@ -17,6 +17,7 @@ model User {
   role     UserRole @default(MEMBER)
 
   // Relations
+  memberships Membership[]
 
   // Audit Info
   createdAt DateTime @default(now())
@@ -25,11 +26,12 @@ model User {
 
 // Organization model
 model Organization {
-  id   String @id @default(auto()) @map("_id") @db.ObjectId
-  name String
-
-  // Owner
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
   ownerId String @db.ObjectId
+
+  // Relations
+  members Membership[]
 
   // Audit Info
   createdAt DateTime @default(now())
@@ -38,10 +40,14 @@ model Organization {
 
 // Membership ties User ↔ Organization
 model Membership {
-  id     String  @id @default(auto()) @map("_id") @db.ObjectId
-  userId String  @db.ObjectId
-  orgId  String  @db.ObjectId
-  role   OrgRole @default(MEMBER)
+  id   String  @id @default(auto()) @map("_id") @db.ObjectId
+  role OrgRole @default(MEMBER)
+
+  userId String @db.ObjectId
+  User   User   @relation(fields: [userId], references: [id])
+
+  orgId        String        @db.ObjectId
+  Organization Organization? @relation(fields: [orgId], references: [id])
 }
 
 enum OrgRole {

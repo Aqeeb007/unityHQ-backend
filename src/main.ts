@@ -6,6 +6,7 @@ import path from 'path';
 import config from './config/config';
 import logger from './logger/logger';
 import { ApiError } from './utils/api_error';
+import authRoute from './routes/auth.route';
 
 // Bootstrap application
 function bootstrap() {
@@ -30,6 +31,14 @@ function bootstrap() {
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
     app.use(express.static(path.join(__dirname, '../', 'public')));
+
+    // import routes
+    app.use('/api/v1/auth', authRoute);
+
+    // add health check route
+    app.get('/api/v1/health', (_req: Request, res: Response) => {
+        res.status(200).json({ message: 'OK' });
+    });
 
     // not found
     app.use((req: Request) => {
