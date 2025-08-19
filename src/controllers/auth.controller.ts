@@ -112,6 +112,14 @@ class AuthController {
 
         AsyncWrapper.sendSuccess(res, 200, { user: { id: user.id, email: user.email }, accessToken, refreshToken }, 'Login successful');
     });
+
+    logout = AsyncWrapper.controller(async (_req: Request, res: Response) => {
+        // Clear cookies
+        res.clearCookie('accessToken');
+        res.clearCookie('refreshToken');
+
+        AsyncWrapper.sendSuccess(res, 200, null, 'Logout successful');
+    });
 }
 
 // Create and export an instance of AuthController
