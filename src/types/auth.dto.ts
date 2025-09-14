@@ -1,3 +1,17 @@
+// Extend Express Request type to include user property
+
+export interface AuthUser {
+    id: string;
+    email?: string;
+}
+
+declare module 'express-serve-static-core' {
+    interface Request {
+        user: AuthUser;
+        orgId: string; // Add this line
+    }
+}
+
 import { z } from 'zod';
 
 // Register DTO Schema

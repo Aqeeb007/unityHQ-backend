@@ -1,3 +1,5 @@
+// Ensure Express Request type augmentation is loaded
+import './types/auth.dto';
 import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';

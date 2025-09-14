@@ -4,7 +4,7 @@
     "description": "",
     "main": "main.js",
     "scripts": {
-        "dev": "nodemon --watch src --exec tsx src/main.ts",
+        "dev": "nodemon --watch src --ext ts --exec ts-node src/main.ts",
         "build": "tsc",
         "start": "node dist/main.js",
         "lint": "eslint",

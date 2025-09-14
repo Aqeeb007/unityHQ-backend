@@ -34,8 +34,9 @@ model Organization {
   members Membership[]
 
   // Audit Info
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  Workspace Workspace[]
 }
 
 // Membership ties User ↔ Organization
@@ -48,6 +49,20 @@ model Membership {
 
   orgId        String        @db.ObjectId
   Organization Organization? @relation(fields: [orgId], references: [id])
+}
+
+// workspace model
+model Workspace {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  name  String
+  orgId String @db.ObjectId
+
+  // Relations
+  Organization Organization @relation(fields: [orgId], references: [id])
+
+  // Audit Info
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum OrgRole {
