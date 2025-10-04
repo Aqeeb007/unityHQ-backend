@@ -3,15 +3,25 @@ import { db } from '../database/db';
 import AsyncWrapper from '../utils/asyncWrapper';
 
 class WorkspaceService {
-    public create = AsyncWrapper.service(async (workspaceData: { name: string; ownerId: string }): Promise<Workspace> => {
+    public create = AsyncWrapper.service(async (workspaceData: { name: string; ownerId: string; description?: string }): Promise<Workspace> => {
         return db.workspace.create({
             data: {
                 name: workspaceData.name,
                 ownerId: workspaceData.ownerId,
-                description: ''
+                description: workspaceData.description || ''
             }
         });
     }, 'WorkspaceService.create');
+
+    // public isMember = AsyncWrapper.service(async ({ ownerId }): Promise<{ id: string; name: string }[]> => {
+    //     return db.workspace.findMany({
+    //         where: {
+    //             ownerId: filters.ownerId
+    //         },
+    //         skip: filters.skip,
+    //         take: filters.take
+    //     });
+    // }, 'WorkspaceService.getAll');
 
     public findAll = AsyncWrapper.service(
         async (filters: { ownerId: string; skip: number; take: number }): Promise<{ id: string; name: string }[]> => {

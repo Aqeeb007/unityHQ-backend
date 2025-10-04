@@ -59,8 +59,6 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
             email: payload.email
         };
 
-        req.orgId = req.headers['x-org-id'] as string;
-
         next();
     } catch (error) {
         const message = error instanceof ApiError ? error.message : 'Authentication failed';

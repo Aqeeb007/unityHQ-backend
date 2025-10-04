@@ -17,26 +17,16 @@ class WorkspaceController {
             AsyncWrapper.throwError(400, `Validation failed: ${errorMessages}`);
         }
 
-        const { name } = validationResult.data;
-        const orgId = req.orgId;
-
-        // check user isValidOrgMember
-        // const isValidMember = await this.organizationService.isValidOrgMember(orgId, userId);
-        // if (!isValidMember) AsyncWrapper.throwError(400, 'User is not a valid organization member');
-
-        // check if workspace already exists
-        const existingWorkspace = await this.workspaceService.findByName({ name, orgId });
-        if (existingWorkspace) {
-            AsyncWrapper.throwError(400, 'Workspace already exists');
-        }
+        const { name, description } = validationResult.data;
 
         // create new workspace
-        // const workspace = await this.workspaceService.create({
-        //     name,
-        //     orgId
-        // });
+        const workspace = await this.workspaceService.create({
+            name,
+            ownerId: req.user.id,
+            description: description || ''
+        });
 
-        AsyncWrapper.sendSuccess(res, 201, null, 'Workspace created successfully');
+        AsyncWrapper.sendSuccess(res, 201, workspace, 'Workspace created successfully');
     });
 
     findAll = AsyncWrapper.controller(async (req: Request, res: Response) => {
