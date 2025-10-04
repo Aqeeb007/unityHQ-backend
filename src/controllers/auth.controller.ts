@@ -1,18 +1,18 @@
+import { UserRole } from '@prisma/client';
 import { Request, Response } from 'express';
-import { extractZodErrors } from '../helpers/extractZodErrors';
-import UserService from '../services/user.service';
-import AsyncWrapper from '../utils/asyncWrapper';
-import { LoginRequestSchema, RegisterRequestSchema } from '../validators/auth.validation';
-import OrganizationService from '../services/organization.service';
-import MembershipService from '../services/membership.service';
-import { OrgRole } from '@prisma/client';
-import { generateToken } from '../utils/jwt.util';
 import config from '../config/config';
+import { extractZodErrors } from '../helpers/extractZodErrors';
+import MembershipService from '../services/membership.service';
+import UserService from '../services/user.service';
+import WorkspaceService from '../services/workspace.service';
+import AsyncWrapper from '../utils/asyncWrapper';
+import { generateToken } from '../utils/jwt.util';
+import { LoginRequestSchema, RegisterRequestSchema } from '../validators/auth.validation';
 
 class AuthController {
     constructor(
         private readonly userService: UserService,
-        private readonly organizationService: OrganizationService,
+        private readonly workspaceService: WorkspaceService,
         private readonly membershipService: MembershipService
     ) {}
 
@@ -26,7 +26,7 @@ class AuthController {
             AsyncWrapper.throwError(400, `Validation failed: ${errorMessages}`);
         }
 
-        const { email, password, username, name } = validationResult.data;
+        const { email, password } = validationResult.data;
 
         // check email is already in used
         const existingUser = await this.userService.findUserByEmail(email);
@@ -38,32 +38,28 @@ class AuthController {
         const user = await this.userService.create({
             email,
             password,
-            username,
-            name
+            name: email.split('@')[0],
+            role: UserRole.OWNER
         });
 
-        const organization = await this.organizationService.create({
-            name: `${user.name}'s Organization`,
+        const workspace = await this.workspaceService.create({
+            name: `${user.name}'s Workspace`,
             ownerId: user.id
         });
 
         await this.membershipService.create({
             userId: user.id,
-            orgId: organization.id,
-            role: OrgRole.OWNER
+            workspaceId: workspace.id,
+            role: UserRole.OWNER
         });
 
         AsyncWrapper.sendSuccess(
             res,
             201,
             {
-                user: {
-                    name: user.name,
-                    username: user.username
-                },
-                organization: {
-                    name: organization.name
-                }
+                name: user.name,
+                email: user.email,
+                workspaceId: workspace.id
             },
             'User created successfully'
         );
@@ -106,11 +102,14 @@ class AuthController {
             config.JWT_SECRET_REFRESH_TOKEN
         );
 
+        // user data to return (excluding password)
+        let { password: _, ...userData } = user;
+
         // set this in secure cookies
         res.cookie('accessToken', accessToken, { httpOnly: true, secure: true });
         res.cookie('refreshToken', refreshToken, { httpOnly: true, secure: true });
 
-        AsyncWrapper.sendSuccess(res, 200, { user: { id: user.id, email: user.email }, accessToken, refreshToken }, 'Login successful');
+        AsyncWrapper.sendSuccess(res, 200, { user: userData, accessToken, refreshToken }, 'Login successful');
     });
 
     logout = AsyncWrapper.controller(async (_req: Request, res: Response) => {
@@ -124,9 +123,9 @@ class AuthController {
 
 // Create and export an instance of AuthController
 const userService = new UserService();
-const organizationService = new OrganizationService();
+const workspaceService = new WorkspaceService();
 const membershipService = new MembershipService();
 
-const authController = new AuthController(userService, organizationService, membershipService);
+const authController = new AuthController(userService, workspaceService, membershipService);
 
 export default authController;

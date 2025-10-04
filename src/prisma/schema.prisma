@@ -7,72 +7,51 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// User of the platform
 model User {
-  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  email    String @unique
   name     String
-  email    String   @unique
   password String
-  username String   @unique
-  role     UserRole @default(MEMBER)
+
+  // Optional: platform-wide role
+  role UserRole @default(MEMBER)
 
   // Relations
-  memberships Membership[]
+  memberships     Membership[]
+  ownedWorkspaces Workspace[]  @relation("WorkspaceOwner")
 
   // Audit Info
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-// Organization model
-model Organization {
-  id      String @id @default(auto()) @map("_id") @db.ObjectId
-  name    String
-  ownerId String @db.ObjectId
-
-  // Relations
-  members Membership[]
-
-  // Audit Info
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  Workspace Workspace[]
-}
-
-// Membership ties User ↔ Organization
-model Membership {
-  id   String  @id @default(auto()) @map("_id") @db.ObjectId
-  role OrgRole @default(MEMBER)
-
-  userId String @db.ObjectId
-  User   User   @relation(fields: [userId], references: [id])
-
-  orgId        String        @db.ObjectId
-  Organization Organization? @relation(fields: [orgId], references: [id])
-}
-
-// workspace model
 model Workspace {
-  id    String @id @default(auto()) @map("_id") @db.ObjectId
-  name  String
-  orgId String @db.ObjectId
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  // Relations
-  Organization Organization @relation(fields: [orgId], references: [id])
+  ownerId String @db.ObjectId
+  owner   User   @relation("WorkspaceOwner", fields: [ownerId], references: [id])
 
-  // Audit Info
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  memberships Membership[]
 }
 
-enum OrgRole {
-  OWNER
-  ADMIN
-  MEMBER
+model Membership {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  workspaceId String   @db.ObjectId
+  role        UserRole @default(MEMBER)
+  joinedAt    DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
 }
 
 enum UserRole {
   OWNER
   ADMIN
   MEMBER
+  GUEST
 }

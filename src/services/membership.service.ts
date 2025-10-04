@@ -1,13 +1,13 @@
-import { Membership, OrgRole } from '@prisma/client';
+import { Membership, UserRole } from '@prisma/client';
 import { db } from '../database/db';
 import AsyncWrapper from '../utils/asyncWrapper';
 
 class MembershipService {
-    public create = AsyncWrapper.service(async (membershipData: { userId: string; orgId: string; role: OrgRole }): Promise<Membership> => {
+    public create = AsyncWrapper.service(async (membershipData: { userId: string; workspaceId: string; role: UserRole }): Promise<Membership> => {
         return db.membership.create({
             data: {
                 userId: membershipData.userId,
-                orgId: membershipData.orgId,
+                workspaceId: membershipData.workspaceId,
                 role: membershipData.role
             }
         });

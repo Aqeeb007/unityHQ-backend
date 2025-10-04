@@ -7,11 +7,6 @@
         "dev": "nodemon --watch src --ext ts --exec ts-node src/main.ts",
         "build": "tsc",
         "start": "node dist/main.js",
-        "lint": "eslint",
-        "lint:fix": "eslint --fix",
-        "format:check": "prettier . --check",
-        "format:fix": "prettier . --fix",
-        "prepare": "husky",
         "prisma:generate": "prisma generate --schema=./src/prisma/schema.prisma",
         "prisma:push": "prisma db push --schema=./src/prisma/schema.prisma"
     },

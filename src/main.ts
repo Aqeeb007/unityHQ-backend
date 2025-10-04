@@ -10,6 +10,8 @@ import config from './config/config';
 import logger from './logger/logger';
 import { ApiError } from './utils/api_error';
 import authRoute from './routes/auth.route';
+import workspaceRoute from './routes/workspaces.route';
+
 
 // Bootstrap application
 function bootstrap() {
@@ -38,6 +40,7 @@ function bootstrap() {
 
     // import routes
     app.use('/api/v1/auth', authRoute);
+    app.use('/api/v1/workspaces', workspaceRoute);
 
     // add health check route
     app.get('/api/v1/health', (_req: Request, res: Response) => {
